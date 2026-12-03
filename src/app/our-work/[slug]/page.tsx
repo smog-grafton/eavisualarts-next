@@ -1,0 +1,10 @@
+import type {Metadata} from 'next';
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {content} from '@/lib/content';
+import {PageHero,Photo,Button} from '@/components/visual';
+import {Checklist} from '@/components/learning-tools';
+type Props={params:Promise<{slug:string}>};
+export async function generateStaticParams(){return (await content.workAreas()).map(a=>({slug:a.slug}))}
+export async function generateMetadata({params}:Props):Promise<Metadata>{const a=await content.workArea((await params).slug);return a?{title:a.title,description:a.intro,alternates:{canonical:`/our-work/${a.slug}`},openGraph:{images:[`/images/${a.image}`]}}:{}}
+export default async function Page({params}:Props){const a=await content.workArea((await params).slug);if(!a)notFound();return <><PageHero eyebrow={a.title} title={a.headline} intro={a.intro} image={a.image} alt={a.alt}/><div className="container"><nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/our-work">Our work</Link> / {a.title}</nav><div className="editorial-intro"><div><p className="eyebrow">Our approach</p><h2>Stories that bring people closer.</h2></div><p>{a.intro} We listen to the people closest to the issues and work together to share ideas in ways that reach beyond the usual conversation.</p></div><div className="section-heading"><div><p className="eyebrow">In this area</p><h2>What this work looks like</h2></div></div>{a.programmes.map((p,i)=><article className="programme" key={p.title}><Photo src={p.image||a.image} alt={p.image?`EAVA work: ${p.title}`:a.alt}/><div><p className="eyebrow">{a.title} / 0{i+1}</p><h2>{p.title}</h2><p>{p.text}</p>{p.title.includes('Forum')&&<Button href="/belonging-forum">Explore the forum</Button>}{p.title.includes('Residency')&&<Button href="https://apply.eavisualarts.org">Explore the residency</Button>}</div></article>)}{a.slug==='ai-and-creativity'&&<Checklist/>}<div className="notice"><strong>Keep exploring.</strong> Find stories, research and visual resources connected to this work. <Link className="text-link" href="/learning">Visit the library</Link></div></div></>}

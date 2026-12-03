@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {isCorrect,scoreAnswers,quizProvider} from '../src/lib/quizzes.ts';
+const quiz=await quizProvider.get('safer-digital-spaces');
+assert.ok(quiz);
+const multi=quiz.questions.find(q=>q.type==='multiple');
+assert.ok(multi);
+assert.equal(isCorrect(multi,['a','b']),true);
+assert.equal(isCorrect(multi,['b','a']),true);
+assert.equal(isCorrect(multi,['a']),false);
+assert.equal(isCorrect(multi,['a','b','c']),false);
+assert.equal(isCorrect(multi,['a','a']),false);
+assert.equal(scoreAnswers(quiz,{}),0);
+assert.equal(scoreAnswers(quiz,{password:['a'],messages:['b','a'],privacy:['true']}),3);
+assert.equal(scoreAnswers(quiz,{password:['b'],messages:['a'],privacy:['true']}),1);
+console.log('Quiz score tests passed.');

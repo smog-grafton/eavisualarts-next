@@ -1,0 +1,5 @@
+import type {Metadata} from 'next';
+import {content} from '@/lib/content';
+import {PageHero,WorkTile} from '@/components/visual';
+export const metadata:Metadata={title:'Our work',description:'Explore the ways EAVA uses art and storytelling to make human rights visible.',alternates:{canonical:'/our-work'}};
+export default async function Page(){const areas=await content.workAreas();return <><PageHero eyebrow="Our work" title="Five ways we make human rights clear. And one question about the future." intro="Art brings people together, makes difficult ideas accessible and opens up space for change." image="mural-community.jpg" alt="A community mural in progress"/><div className="container"><div className="editorial-intro"><h2>Creativity is a way to be heard.</h2><p>Our work connects artists, journalists, faith leaders and communities across East Africa. Together, we tell stories, share knowledge and make room for conversations that matter.</p></div><div className="work-grid" style={{marginBottom:100}}>{areas.map((a,i)=><WorkTile key={a.slug} area={a} index={i}/>)}</div></div></>}

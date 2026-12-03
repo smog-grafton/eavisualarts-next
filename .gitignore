@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+.vercel/
+# Local discovery notes contain machine paths and internal database inventory.
+docs/discovery-audit.md
+docs/client-theme-analysis.md

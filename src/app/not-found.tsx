@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function NotFound(){return <div className="container"><div className="listing-head"><p className="eyebrow">Page not found</p><h1>That story isn’t here.</h1><p>It may have moved. Explore our work or search for what you need.</p><Link className="button" href="/search">Search EAVA</Link></div></div>}

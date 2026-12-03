@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844}});
+await page.goto('http://localhost:3000/learning');
+await page.getByLabel('Search the library').fill('AI');
+await page.getByRole('button',{name:'Search',exact:true}).click();
+if(!await page.getByText('AI’s Arrival in Africa',{exact:false}).count())throw new Error('Resource search failed');
+await page.getByLabel('Every person').check();
+await page.getByRole('button',{name:'Check answer'}).click();
+if(!await page.getByText('That’s right.',{exact:false}).count())throw new Error('Quiz feedback failed');
+await page.goto('http://localhost:3000/search?q=belonging');
+if(!await page.getByText('East Africa Belonging Forum',{exact:false}).count() && !await page.getByText('Faith and Belonging',{exact:false}).count())throw new Error('Site search failed');
+await page.goto('http://localhost:3000/our-work/ai-and-creativity');
+const checkbox=page.getByRole('checkbox').first();await checkbox.check();if(!await checkbox.isChecked())throw new Error('Checklist failed');
+console.log('Interaction checks passed: resource filter, quiz, site search and checklist.');
+await browser.close();
