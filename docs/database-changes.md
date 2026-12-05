@@ -1,0 +1,7 @@
+# Database changes
+
+The only new migration in this phase is Laravel's `2026_12_05_000001_add_accept_signatures_to_campaigns_table.php`. It adds `campaigns.accept_signatures` as a non-null boolean defaulting to false. Existing campaign rows and signature data were not rewritten; the safe default requires an editor to explicitly enable each real petition. `Campaign` fillable/casts and Filament's `CampaignResource` were updated to manage it.
+
+Before applying that one migration locally, a full local database backup was written to a restricted temporary directory. It contains sensitive data and must not be committed or publicly shared. Temporary directories can be cleaned by the operating system; make a durable encrypted backup through the normal backup process if needed. No production migration was run. The migration's `down` removes the new flag and will lose that flag's values; do not roll it back casually.
+
+No new news columns were introduced: existing publication date, category, tags, author, featured image and `meta_data` are used. News and campaign image alt text reads optional `meta_data.image_alt` and falls back to the title. Filament's existing news metadata editor now documents the supported keys, and a campaign metadata editor was added. Campaign image uploads now explicitly use the public disk. Dedicated, structured image-description fields and a more guided Filament workflow remain future work.

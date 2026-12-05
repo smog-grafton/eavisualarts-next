@@ -2,6 +2,8 @@
 
 **Status, 3 December 2026:** The application build, TypeScript and lint passed. The 13 main pages were checked for HTTP status and horizontal overflow at the nine listed widths using Playwright; desktop/mobile menu open and Escape were exercised. Desktop homepage and one mobile page were visually inspected. Unchecked items remain open and no WCAG conformance claim is made.
 
+**Integration, 5 December 2026:** Four isolated in-memory SQLite feature tests passed 54 assertions covering publication guards, filters, details, consent, duplicate signatures, verification, counts and throttling. A local browser journey checked database-driven news and campaigns, article metadata, live search, hero playback/pause and reduced-motion fallback. Rich-content sanitization tests passed, as did a production dependency audit after the PostCSS override. Actual Filament login/publishing, real email delivery and production deployment were not tested. Further screen-reader, security and performance review is required before production cutover.
+
 Editorial/search/quiz refinement: browser checks measured gaps between headline fragments on 11 hero pages at all nine widths. Desktop and mobile screenshots, desktop/mobile search, scroll/focus restoration, quiz incorrect and multiple-answer feedback, refresh, scoring, restart, invalid-slug behaviour, keyboard answer selection and submission guards were checked. Independent scoring tests cover set equality. These checks do not constitute a complete accessibility audit; empty quiz collections and full keyboard-only quiz paths still need additional testing.
 
 ## Build and code quality

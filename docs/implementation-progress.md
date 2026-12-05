@@ -1,6 +1,14 @@
 # Implementation progress
 
-Updated 3 December 2026. Phase 1 was approved and frontend implementation is underway. Laravel, its database and the client theme are reference-only.
+Updated 5 December 2026. News and campaign integration is underway across Laravel and Next.js; the original client theme remains read-only.
+
+## Backend integration
+
+- Laravel v1 public news and campaign resources, slug details, pagination, filters, categories and health endpoint are implemented. The frontend uses live server-side requests without a mock fallback; article content is allowlist-sanitized.
+- Campaign signatures are enabled explicitly per campaign, validated, rate-limited and email-verified. The API reports verified and manual signatures separately. The local migration is applied; all existing campaigns default to signatures disabled until an editor enables them.
+- The client video has been restored as a silent 749 KB derivative with a poster, playback control and reduced-motion/save-data support.
+- The Next.js integration is tested on port 3001 because another process owns port 3000. No production deployment or production migration has been performed. See `backend-integration.md`, `api-contracts.md`, `database-changes.md` and `remaining-cms-requirements.md`.
+- Final verification: isolated production build passed; local browser checks passed for real news/campaign list and detail pages, live search, metadata, video playback and reduced-motion fallback. Missing detail routes return HTTP 404 and `/blog/{slug}` returns 308. A separate process configured with an unreachable backend showed explicit unavailable states and no mock news fallback. Isolated SQLite tests passed 54 assertions across four tests. Full authenticated Filament publishing and actual mail delivery remain unverified.
 
 ## Editorial and learning refinement (current work)
 
@@ -16,12 +24,12 @@ Updated 3 December 2026. Phase 1 was approved and frontend implementation is und
 - Responsive shell, grouped desktop menus, mobile navigation with focus containment and scroll lock, footer, search and fitted-line headline component.
 - Homepage; `/our-work` and six work-area routes; `/belonging-forum`; `/services`; `/news` and story details; `/campaigns` and campaign details; `/learning` and resource details; search and 404.
 - Search and resource filtering, learning quiz, AI safety checklist, metadata defaults, route metadata, sitemap and restrictive robots policy.
-- Subscription, signature, donations and applications are not connected. Campaign pages identify the preview and link to the existing website; services use email.
+- Newsletter, donations and applications remain unconnected. The real petition form is available only for an explicitly enabled and currently eligible Laravel campaign; services use email.
 
 ## Known work still required
 
 - The 13 theme routes have corresponding pages, but the interior pages currently use abbreviated sample content and need editorial depth and page-by-page design refinement against the source. The supplied forum tabs, fuller learning material and impact modules are not fully recreated.
-- Mock story bodies are illustrative summaries, not verified full articles. Replace them with approved public content before publication.
+- News and campaign mock fixtures have been removed. Work areas, resources, quizzes and other documented areas still use mock data and require editorial verification.
 - Add route-specific structured data, complete legacy URL reconciliation, richer mock scenarios, pagination and API provider contract tests.
 - Complete visual review of every route and interaction. Desktop homepage and a 390px mobile page have been viewed in Chrome; this is not a comprehensive visual QA pass.
 - Perform manual keyboard, screen-reader, contrast and performance testing. No WCAG conformance claim is made.

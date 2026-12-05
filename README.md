@@ -1,15 +1,16 @@
 # EAVA Artists frontend
 
-This Next.js App Router frontend uses local sample content and client-supplied images. It does not connect to Laravel or submit petitions, subscriptions, applications or payments.
+This Next.js App Router frontend reads published news and campaigns from Laravel's public API. Work areas, learning resources and quizzes still use sample content. Eligible petitions can submit through the Laravel verification workflow; newsletter subscriptions, applications and payments are not connected in this frontend.
 
 ```sh
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Run `npm run typecheck`, `npm run lint`, and `npm run build` for checks. The mock site is configured as `noindex` and `robots.txt` disallows crawling. Review `docs/implementation-progress.md` before using this as a production site.
+Start the Laravel backend at `http://127.0.0.1:8000` as described in `docs/backend-integration.md`, then open `http://localhost:3000`. Run `npm run typecheck`, `npm run lint`, and `npm run build` for checks. The frontend remains configured as `noindex` and `robots.txt` disallows crawling. Review `docs/implementation-progress.md` before using this as a production site.
 
-`src/lib/content.ts` defines domain types and a mock data access interface. Page components obtain their data from that interface, which is the planned boundary for a future Laravel API provider. Original files and the Laravel database are not modified by this project.
+`src/lib/api.ts` contains the Laravel client and typed news/campaign contracts. `src/lib/content.ts` retains fixtures for the content not yet integrated. The client-supplied original theme remains unmodified.
 
 Interactive learning is available at `/learning/quizzes`. Quiz definitions and scoring are in `src/lib/quizzes.ts`; progress is stored locally in the visitor's browser. The sample quiz content needs EAVA editorial review before publication. Global search uses `src/lib/search.ts` and can later be backed by a public Laravel API.
 

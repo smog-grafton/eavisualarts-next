@@ -1,0 +1,9 @@
+import 'server-only';
+import sanitizeHtml from 'sanitize-html';
+
+export function cleanRichContent(html:string):string {
+ const api=process.env.EAVA_API_BASE_URL;
+ const origin=api?new URL(api).origin:undefined;
+ return sanitizeHtml(html,{allowedTags:['p','br','h2','h3','h4','ul','ol','li','strong','b','em','i','blockquote','a','img','figure','figcaption','hr','table','thead','tbody','tr','th','td','iframe'],allowedAttributes:{a:['href','title','target','rel'],img:['src','alt','width','height','loading'],iframe:['src','title','allowfullscreen','loading'],th:['colspan','rowspan'],td:['colspan','rowspan']},allowedSchemes:['https','http','mailto'],allowedSchemesByTag:{img:['https','http'],iframe:['https']},allowedIframeHostnames:['www.youtube-nocookie.com','www.youtube.com','player.vimeo.com','w.soundcloud.com'],allowProtocolRelative:false,transformTags:{a:(tag,attribs)=>({tagName:tag,attribs:{...attribs,...(attribs.target==='_blank'?{rel:'noopener noreferrer'}:{})}}),img:(tag,attribs)=>{const src=attribs.src;if(src?.startsWith('/')&&!src.startsWith('//')&&origin)attribs.src=new URL(src,origin).toString();return {tagName:tag,attribs:{...attribs,loading:'lazy'}}},iframe:(tag,attribs)=>({tagName:tag,attribs:{...attribs,loading:'lazy',title:attribs.title||'Embedded media'}})}});
+}
+export function videoEmbed(url:string|null|undefined):string|null{if(!url)return null;try{const u=new URL(url);if(['youtube.com','www.youtube.com','youtu.be'].includes(u.hostname)){const id=u.hostname==='youtu.be'?u.pathname.slice(1):u.pathname.startsWith('/embed/')?u.pathname.split('/')[2]:u.searchParams.get('v');return id&&/^[\w-]{11}$/.test(id)?`https://www.youtube-nocookie.com/embed/${id}`:null}if(['vimeo.com','www.vimeo.com','player.vimeo.com'].includes(u.hostname)){const id=u.pathname.split('/').filter(Boolean).pop();return id&&/^\d+$/.test(id)?`https://player.vimeo.com/video/${id}`:null}return null}catch{return null}}

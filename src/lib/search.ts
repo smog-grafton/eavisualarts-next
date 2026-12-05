@@ -2,10 +2,8 @@ import {content} from './content';
 import {quizProvider} from './quizzes';
 export type SearchItem={title:string;description:string;href:string;type:string};
 export interface SearchProvider {list():Promise<SearchItem[]>}
-export const mockSearchProvider:SearchProvider={async list(){const [stories,areas,campaigns,resources,quizzes]=await Promise.all([content.stories(),content.workAreas(),content.campaigns(),content.resources(),quizProvider.list()]);return [
- ...stories.map(s=>({title:s.title,description:s.summary,href:`/news/${s.slug}`,type:'Story'})),
+export const mockSearchProvider:SearchProvider={async list(){const [areas,resources,quizzes]=await Promise.all([content.workAreas(),content.resources(),quizProvider.list()]);return [
  ...areas.flatMap(a=>[{title:a.title,description:a.intro,href:`/our-work/${a.slug}`,type:'Work area'},...a.programmes.map(p=>({title:p.title,description:p.text,href:`/our-work/${a.slug}`,type:'Programme'}))]),
- ...campaigns.map(c=>({title:c.title,description:c.summary,href:`/campaigns/${c.slug}`,type:'Campaign'})),
  ...resources.map(r=>({title:r.title,description:r.summary,href:`/learning/${r.slug}`,type:'Resource'})),
  ...quizzes.map(q=>({title:q.title,description:q.summary,href:`/learning/quizzes/${q.slug}`,type:'Quiz'})),
  {title:'East Africa Belonging Forum',description:'Faith, law, media and technology at one table.',href:'/belonging-forum',type:'Initiative'},

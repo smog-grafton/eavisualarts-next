@@ -1,0 +1,2 @@
+import {NextRequest,NextResponse} from 'next/server';import {searchAll} from '@/lib/live-search';
+export async function GET(request:NextRequest){const q=(request.nextUrl.searchParams.get('q')||'').trim().slice(0,150);if(!q)return NextResponse.json({data:[],liveAvailable:true},{headers:{'Cache-Control':'no-store'}});return NextResponse.json(await searchAll(q),{headers:{'Cache-Control':'no-store'}})}
