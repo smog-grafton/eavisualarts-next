@@ -15,3 +15,4 @@
 .article-video{margin:30px 0}.article-video iframe{border:0}.article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:30px 0}.article-gallery .photo{aspect-ratio:4/3;margin:0}
 .stories-grid>* ,.campaign-grid>*{min-width:0}.story-card h3,.campaign-item h2,.article-layout h1{overflow-wrap:anywhere}.filter-form select{min-height:50px;max-width:100%}
 .text-only-story{border-top:4px solid var(--deep);padding:4px 0 20px}.text-only-story .meta{margin-top:14px}
+.contact-form{display:grid;gap:18px}.contact-form label:not(.sr-only){display:grid;gap:6px;font-weight:600}.contact-form input:not([type=checkbox]),.contact-form select,.contact-form textarea{width:100%;padding:12px;border:1px solid #71817d;background:white}.contact-form input[type=checkbox]{width:20px;height:20px;accent-color:var(--deep)}.contact-form .button{justify-self:start}

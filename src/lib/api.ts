@@ -5,6 +5,13 @@ export type News={id:string;slug:string;title:string;excerpt:string;body?:string
 export type Campaign={id:string;slug:string;title:string;excerpt:string;body?:string;image:string|null;image_alt:string;category:Taxonomy|null;tags:Taxonomy[];status:'active'|'completed';display_status:'active'|'completed'|'ended'|'upcoming';featured:boolean;urgent:boolean;start_date:string|null;end_date:string|null;published_at:string;updated_at:string|null;objectives:string|null;can_sign:boolean;participation:{verified_signatures:number;manual_signatures:number;goal:number|null}|null;actions:{type:string;url:string}[];seo:{title:string;description:string}};
 export type Page<T>={data:T[];meta:{current_page:number;last_page:number;per_page:number;total:number}};
 type Detail<T>={data:T;related:T[]};
+export type WebsitePage={key:string;name:string;status:string;content:Record<string,unknown>;seo_title:string|null;seo_description:string|null;seo_image:string|null};
+export type WorkArea={slug:string;title:string;headline:string;intro:string;content:string|null;image:string|null;alt:string;objectives:string[];seo:{title:string|null;description:string|null};programmes:{title:string;slug:string;text:string;image:string|null}[]};
+export type Service={slug:string;name:string;category:string|null;summary:string;description:string|null;image:string|null;alt:string;deliverables:string[];cta_label:string;seo:{title:string|null;description:string|null}};
+export type LearningResource={slug:string;title:string;category:string;summary:string;description:string|null;image:string|null;alt:string;file_url:string|null;file_type:string;file_size:number|null;file_size_formatted:string;is_downloadable:boolean;is_viewable_online:boolean;author:string|null;tags:string[]};
+export type QuizQuestion={id:string;type:'single'|'true-false'|'multiple'|'scenario'|'image';prompt:string;image?:string|null;imageAlt?:string|null;options:{id:string;text:string}[]};
+export type Quiz={slug:string;title:string;category:string;difficulty:string;minutes:number;summary:string;image:string|null;imageAlt:string;version:number;questions_count?:number;questions?:QuizQuestion[];seo:{title:string|null;description:string|null}};
+export type SearchResult={title:string;description:string;href:string;type:string};
 export class ContentUnavailable extends Error {constructor(){super('Content service unavailable');this.name='ContentUnavailable'}}
 function base(){const url=process.env.EAVA_API_BASE_URL;if(!url)throw new ContentUnavailable();return url.replace(/\/$/,'')}
 async function request<T>(path:string):Promise<T|null>{const url=`${base()}${path}`;for(let attempt=0;attempt<2;attempt++){try{const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(5000)});if(response.status===404)return null;if(!response.ok){if(response.status>=500&&attempt===0)continue;throw new ContentUnavailable()}return await response.json() as T}catch(error){if(attempt===1||error instanceof ContentUnavailable)throw new ContentUnavailable()}}throw new ContentUnavailable()}
@@ -16,4 +23,15 @@ export const liveContent={
  async campaigns(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<Campaign>>(`/campaigns${params(options)}`);if(!result)throw new ContentUnavailable();return result},
  async campaignDetail(slug:string){return request<Detail<Campaign>>(`/campaigns/${encodeURIComponent(slug)}`)},
  async campaignCategories(){return (await request<{data:Taxonomy[]}>('/campaigns/categories'))?.data||[]},
+ async page(key:string){return request<{data:WebsitePage}>(`/pages/${encodeURIComponent(key)}`)},
+ async workAreas(){const result=await request<{data:WorkArea[]}>('/work-areas');if(!result)throw new ContentUnavailable();return result.data},
+ async workArea(slug:string){return request<{data:WorkArea}>(`/work-areas/${encodeURIComponent(slug)}`)},
+ async services(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<Service>>(`/services${params(options)}`);if(!result)throw new ContentUnavailable();return result},
+ async service(slug:string){return request<{data:Service}>(`/services/${encodeURIComponent(slug)}`)},
+ async resources(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<LearningResource>>(`/resources${params(options)}`);if(!result)throw new ContentUnavailable();return result},
+ async resource(slug:string){return request<{data:LearningResource}>(`/resources/${encodeURIComponent(slug)}`)},
+ async quizzes(){const result=await request<{data:Quiz[]}>('/quizzes');if(!result)throw new ContentUnavailable();return result.data},
+ async quiz(slug:string){return request<{data:Quiz}>(`/quizzes/${encodeURIComponent(slug)}`)},
+ async search(q:string){const result=await request<{data:SearchResult[]}>(`/search${params({q})}`);if(!result)throw new ContentUnavailable();return result.data},
+ async discovery(){const result=await request<{data:{work_areas:WorkArea[];quizzes:Quiz[];resources:LearningResource[]}}>('/discovery');if(!result)throw new ContentUnavailable();return result.data},
 };
