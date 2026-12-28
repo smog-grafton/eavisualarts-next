@@ -10,9 +10,11 @@ import {
   getDocument,
   GlobalWorkerOptions,
   TextLayer,
+  type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
   type PDFPageProxy,
 } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { openPieces, pieceSize } from "./pieces";
 import { clamp, hit, type LinkEntry, type ViewProps } from "./types";
 import dynamic from "next/dynamic";
 import s from "./document.module.css";
@@ -102,40 +104,45 @@ export default function PdfView(props: ViewProps) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const task = getDocument({
-      url: file.url,
-      rangeChunkSize: 524288,
-      disableStream: true,
-      disableAutoFetch: true,
-      enableXfa: false,
-      // Copied from pdfjs-dist by scripts/copy-pdfjs-assets.mjs. Scans and unusual fonts need them.
-      wasmUrl: "/pdfjs/wasm/",
-      // Colour-managing the large print images in these reports held up page turns by
-      // up to six seconds with no visible gain. Off, scans use the script decoders instead.
-      useWasm: false,
-      cMapUrl: "/pdfjs/cmaps/",
-      cMapPacked: true,
-      standardFontDataUrl: "/pdfjs/standard_fonts/",
-    });
-    task.onPassword = () => {
-      onFail(
-        "This document is locked with a password. Please contact EAVA for an open copy.",
-      );
-      void task.destroy();
+    let task: PDFDocumentLoadingTask | undefined;
+    const failed = (e: unknown) => {
+      if (!signal.aborted) onFail(reason(e));
     };
-    void task.promise
-      .then(async (doc) => {
-        const cover = await doc.getPage(1);
-        const v = cover.getViewport({ scale: 1 });
-        if (signal.aborted) return;
-        set({ doc, ratio: v.width / v.height });
-      })
-      .catch((e) => {
-        if (!signal.aborted) onFail(reason(e));
+    async function open() {
+      const source = await openPieces(file.url, signal, failed);
+      if (signal.aborted) return;
+      task = getDocument({
+        ...source,
+        rangeChunkSize: pieceSize,
+        disableStream: true,
+        disableAutoFetch: true,
+        enableXfa: false,
+        // Copied from pdfjs-dist by scripts/copy-pdfjs-assets.mjs. Scans and unusual fonts need them.
+        wasmUrl: "/pdfjs/wasm/",
+        // Colour-managing the large print images in these reports held up page turns by
+        // up to six seconds with no visible gain. Off, scans use the script decoders instead.
+        useWasm: false,
+        cMapUrl: "/pdfjs/cmaps/",
+        cMapPacked: true,
+        standardFontDataUrl: "/pdfjs/standard_fonts/",
       });
+      const opening = task;
+      opening.onPassword = () => {
+        onFail(
+          "This document is locked with a password. Please contact EAVA for an open copy.",
+        );
+        void opening.destroy();
+      };
+      const doc = await opening.promise;
+      const cover = await doc.getPage(1);
+      const v = cover.getViewport({ scale: 1 });
+      if (signal.aborted) return;
+      set({ doc, ratio: v.width / v.height });
+    }
+    void open().catch(failed);
     return () => {
       controller.abort();
-      void task.destroy().catch(() => {});
+      void task?.destroy().catch(() => {});
     };
   }, [file.url, onFail]);
   useEffect(() => {

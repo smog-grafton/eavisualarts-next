@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import {CalendarDays,Clock,Users} from 'lucide-react';
 import type {Program} from '@/lib/api';
 import {programDate,programDates,programStatus} from '@/lib/programs';

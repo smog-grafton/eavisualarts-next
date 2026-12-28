@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import {content} from '@/lib/content';
 import {safeHref} from '@/lib/links';
 import {Button,Headline,headlineSize,Photo,SectionTitle,WorkTile} from '@/components/visual';

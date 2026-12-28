@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import {liveContent} from '@/lib/api';
 import {pageMetadata} from '@/lib/metadata';
 import {ProgramCard} from '@/components/programs/program-card';

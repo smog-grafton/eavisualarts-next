@@ -14,6 +14,8 @@ const config:NextConfig={
   // Every upload gets its own file name, so a resized copy never goes out of date.
   minimumCacheTTL:60*60*24*31,deviceSizes:[640,828,1200,1920],imageSizes:[128,256,384],
  },
+ /** A second way to a PDF, used by the reader when the direct connection stalls. */
+ async rewrites(){const api=process.env.EAVA_API_BASE_URL?.replace(/\/$/,'');return api?[{source:'/documents/:slug',destination:`${api}/resources/:slug/document`}]:[]},
  async headers(){return [
   {source:'/:path*',headers:[{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},{key:'X-Frame-Options',value:'SAMEORIGIN'},{key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'}]},
   {source:'/:folder(images|media)/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},

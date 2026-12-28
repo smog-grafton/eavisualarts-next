@@ -1,5 +1,5 @@
 import {CmsImage} from './cms-image';
-import Link from 'next/link';
+import Link from '@/components/link';
 import type { WorkArea } from '@/lib/content';
 
 export function Photo({src,alt,className='',priority=false,sizes='(max-width: 768px) 100vw, 60vw'}:{src:string|null;alt:string;className?:string;priority?:boolean;sizes?:string}) { const url=src?(src.startsWith('https://')||src.startsWith('http://')||src.startsWith('/')?src:`/images/${src}`):null;return <div className={`photo ${className}`}>{url&&<CmsImage source={url} alt={alt} sizes={sizes} priority={priority}/>}</div> }

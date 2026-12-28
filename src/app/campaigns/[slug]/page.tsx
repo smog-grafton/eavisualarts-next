@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import Link from 'next/link';import {notFound} from 'next/navigation';import {liveContent} from '@/lib/api';import {cleanRichContent} from '@/lib/rich-content';import {PageHero,SectionTitle} from '@/components/visual';import {CampaignCard} from '@/components/live-content';import {JsonLd} from '@/components/json-ld';import {Share} from '@/components/share';import {breadcrumbs,pageMetadata} from '@/lib/metadata';import PetitionForm from '@/components/petition-form';
+import type {Metadata} from 'next';import Link from '@/components/link';import {notFound} from 'next/navigation';import {liveContent} from '@/lib/api';import {cleanRichContent} from '@/lib/rich-content';import {PageHero,SectionTitle} from '@/components/visual';import {CampaignCard} from '@/components/live-content';import {JsonLd} from '@/components/json-ld';import {Share} from '@/components/share';import {breadcrumbs,pageMetadata} from '@/lib/metadata';import PetitionForm from '@/components/petition-form';
 /** Pages are built on their first visit, then reused. */
 export const generateStaticParams=()=>[];
 type Props={params:Promise<{slug:string}>};
