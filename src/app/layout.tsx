@@ -8,8 +8,9 @@ import {JsonLd} from '@/components/json-ld';
 import './globals.css';
 /** Finished pages are reused for a minute, then rebuilt in the background. See src/lib/api.ts. */
 export const revalidate=60;
-const text=Barlow({subsets:['latin'],weight:['400','500','600','700'],variable:'--font-text',display:'swap'});
-const label=Barlow_Condensed({subsets:['latin'],weight:['500','600','700'],variable:'--font-label',display:'swap'});
+/** Only the headline font is fetched ahead of the page, so the others don't hold up the main photo. */
+const text=Barlow({preload:false,subsets:['latin'],weight:['400','500','600','700'],variable:'--font-text',display:'swap'});
+const label=Barlow_Condensed({preload:false,subsets:['latin'],weight:['500','600','700'],variable:'--font-label',display:'swap'});
 const title=Libre_Baskerville({subsets:['latin'],weight:['400','700'],variable:'--font-title',display:'swap'});
 export const viewport:Viewport={themeColor:'#182c39'};
 export const metadata:Metadata={metadataBase:new URL(siteUrl),title:{default:'EAVA Artists | Art makes human rights visible',template:'%s | EAVA Artists'},description:'EAVA Artists uses art, film and journalism to make human rights visible across East Africa.',openGraph:{siteName:'EAVA Artists',locale:'en_GB',type:'website',images:['/images/hero-mural.jpg']},twitter:{card:'summary_large_image'}};

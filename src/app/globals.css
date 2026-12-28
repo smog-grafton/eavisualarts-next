@@ -31,3 +31,5 @@
 body:has([data-reading]){overflow:hidden}body:has([data-reading])>.site-header,body:has([data-reading])>.footer,body:has([data-reading])>.skip{display:none}
 .page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:28px}.page-actions .button,.page-actions .text-link{margin-top:0}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:34px 0;font:700 15px var(--font-label),sans-serif;letter-spacing:.05em;text-transform:uppercase}.share-label{margin-right:6px;color:var(--muted)}.share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #9aa8a4;background:#fff;color:var(--deep);font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:none}.share a:hover,.share button:hover{border-color:var(--deep);background:var(--deep);color:#fff}.share-message{letter-spacing:0;text-transform:none;font-family:var(--font-text),sans-serif;font-weight:600;overflow-wrap:anywhere}
+/* Homepage sections below our story are laid out as the visitor gets near them. */
+#our-story~section{content-visibility:auto;contain-intrinsic-size:auto 800px}
