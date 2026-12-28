@@ -1,4 +1,5 @@
 import 'server-only';
+import {segment} from './links';
 
 export type Taxonomy={name:string;slug:string};
 export type News={id:string;slug:string;title:string;excerpt:string;body?:string;image:string|null;image_alt:string;category:Taxonomy|null;tags:Taxonomy[];author:string|null;published_at:string;updated_at:string|null;featured:boolean;reading_minutes:number;type:string;video_url?:string|null;audio_embed?:string|null;gallery?:string[];seo:{title:string;description:string}};
@@ -17,26 +18,30 @@ export type Quiz={slug:string;title:string;category:string;difficulty:string;min
 export type SearchResult={title:string;description:string;href:string;type:string};
 export class ContentUnavailable extends Error {constructor(){super('Content service unavailable');this.name='ContentUnavailable'}}
 function base(){const url=process.env.EAVA_API_BASE_URL;if(!url)throw new ContentUnavailable();return url.replace(/\/$/,'')}
-async function request<T>(path:string):Promise<T|null>{const url=`${base()}${path}`;for(let attempt=0;attempt<2;attempt++){try{const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(5000)});if(response.status===404)return null;if(!response.ok){if(response.status>=500&&attempt===0)continue;throw new ContentUnavailable()}return await response.json() as T}catch(error){if(attempt===1||error instanceof ContentUnavailable)throw new ContentUnavailable()}}throw new ContentUnavailable()}
+/**
+ * Content is reused for a minute, then refreshed in the background. If the CMS is slow, busy or down, visitors keep
+ * seeing the last good copy. Forms and quiz scores are sent straight to the CMS and never reused.
+ */
+async function request<T>(path:string):Promise<T|null>{const url=`${base()}${path}`;for(let attempt=0;attempt<2;attempt++){try{const response=await fetch(url,{headers:{Accept:'application/json'},next:{revalidate:60},signal:AbortSignal.timeout(5000)});if(response.status===404)return null;if(!response.ok){if(response.status>=500&&attempt===0)continue;throw new ContentUnavailable()}return await response.json() as T}catch(error){if(attempt===1||error instanceof ContentUnavailable)throw new ContentUnavailable()}}throw new ContentUnavailable()}
 function params(options:Record<string,string|number|boolean|undefined>){const p=new URLSearchParams();for(const [key,value] of Object.entries(options)){if(value!==undefined&&value!=='')p.set(key,typeof value==='boolean'?(value?'1':'0'):String(value))}const qs=p.toString();return qs?`?${qs}`:''}
 export const liveContent={
  async news(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<News>>(`/news${params(options)}`);if(!result)throw new ContentUnavailable();return result},
- async newsDetail(slug:string){return request<Detail<News>>(`/news/${encodeURIComponent(slug)}`)},
+ async newsDetail(slug:string){return request<Detail<News>>(`/news/${segment(slug)}`)},
  async newsCategories(){return (await request<{data:Taxonomy[]}>('/news/categories'))?.data||[]},
  async campaigns(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<Campaign>>(`/campaigns${params(options)}`);if(!result)throw new ContentUnavailable();return result},
- async campaignDetail(slug:string){return request<Detail<Campaign>>(`/campaigns/${encodeURIComponent(slug)}`)},
+ async campaignDetail(slug:string){return request<Detail<Campaign>>(`/campaigns/${segment(slug)}`)},
  async campaignCategories(){return (await request<{data:Taxonomy[]}>('/campaigns/categories'))?.data||[]},
  async page(key:string){return request<{data:WebsitePage}>(`/pages/${encodeURIComponent(key)}`)},
  async workAreas(){const result=await request<{data:WorkArea[]}>('/work-areas');if(!result)throw new ContentUnavailable();return result.data},
- async workArea(slug:string){return request<{data:WorkArea}>(`/work-areas/${encodeURIComponent(slug)}`)},
+ async workArea(slug:string){return request<{data:WorkArea}>(`/work-areas/${segment(slug)}`)},
  async programs(){const result=await request<{data:Program[]}>('/programs');if(!result)throw new ContentUnavailable();return result.data},
- async program(slug:string){return (await request<{data:Program}>(`/programs/${encodeURIComponent(slug)}`))?.data||null},
+ async program(slug:string){return (await request<{data:Program}>(`/programs/${segment(slug)}`))?.data||null},
  async services(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<Service>>(`/services${params(options)}`);if(!result)throw new ContentUnavailable();return result},
- async service(slug:string){return request<{data:Service}>(`/services/${encodeURIComponent(slug)}`)},
+ async service(slug:string){return request<{data:Service}>(`/services/${segment(slug)}`)},
  async resources(options:Record<string,string|number|boolean|undefined>={}){const result=await request<Page<LearningResource>>(`/resources${params(options)}`);if(!result)throw new ContentUnavailable();return result},
- async resource(slug:string){return request<{data:LearningResource}>(`/resources/${encodeURIComponent(slug)}`)},
+ async resource(slug:string){return request<{data:LearningResource}>(`/resources/${segment(slug)}`)},
  async quizzes(){const result=await request<{data:Quiz[]}>('/quizzes');if(!result)throw new ContentUnavailable();return result.data},
- async quiz(slug:string){return request<{data:Quiz}>(`/quizzes/${encodeURIComponent(slug)}`)},
+ async quiz(slug:string){return request<{data:Quiz}>(`/quizzes/${segment(slug)}`)},
  async search(q:string){const result=await request<{data:SearchResult[]}>(`/search${params({q})}`);if(!result)throw new ContentUnavailable();return result.data},
  async discovery(){const result=await request<{data:{work_areas:WorkArea[];quizzes:Quiz[];resources:LearningResource[]}}>('/discovery');if(!result)throw new ContentUnavailable();return result.data},
 };

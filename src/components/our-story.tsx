@@ -4,8 +4,7 @@ type About={heading?:string;introduction?:string;story?:string;mission?:string;v
 
 /** Uses the About EAVA page in the CMS, so mission, vision and story are edited in one place. */
 export async function OurStory(){
- let about:About|undefined;
- try{about=(await content.page('about'))?.content as About|undefined}catch{return null}
+ const about=(await content.page('about'))?.content as About|undefined;
  if(!about||!(about.story||about.mission||about.vision))return null;
  const [first,...rest]=(about.story||'').split(/\n\s*\n/).map(text=>text.trim()).filter(Boolean);
  return <section className="section" id="our-story"><div className="container story-grid">

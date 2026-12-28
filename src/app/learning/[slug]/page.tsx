@@ -3,18 +3,21 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {BookOpen,Download,ExternalLink,FileText} from 'lucide-react';
 import {content,type Resource} from '@/lib/content';
+import {breadcrumbs,pageMetadata} from '@/lib/metadata';
 import {structuredContent} from '@/lib/rich-content';
+import {JsonLd} from '@/components/json-ld';
+import {Share} from '@/components/share';
 import {ContinueReading} from '@/components/learning/continue-reading';
 import {Formats} from '@/components/learning/formats';
 import {ResourceCover} from '@/components/learning/resource-cover';
 import styles from '@/components/learning/learning.module.css';
 
-export const dynamic='force-dynamic';
+/** Pages are built on their first visit, then reused. */
+export const generateStaticParams=()=>[];
 type Props={params:Promise<{slug:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const r=await content.resource((await params).slug);
- const image=r?.cover||r?.image;
- return r?{title:r.title,description:r.excerpt,alternates:{canonical:`/learning/${r.slug}`},...(image?{openGraph:{images:[image]}}:{})}:{};
+ return r?pageMetadata({title:r.title,description:r.excerpt,path:`/learning/${r.slug}`,image:r.cover||r.image}):{};
 }
 
 async function related(resource:Resource){
@@ -36,6 +39,7 @@ export default async function Page({params}:Props){
  const size=r.fileSize?`PDF, ${r.fileSize}`:'PDF file';
  const facts=[['Type',r.category],['Written by',r.author],['Length',r.pageCount?`${r.pageCount} ${r.pageCount===1?'page':'pages'}`:null],['Topics',r.tags.join(', ')]].filter(fact=>fact[1]);
  return <>
+  <JsonLd data={breadcrumbs([['Home','/'],['Learning library','/learning'],[r.title,`/learning/${r.slug}`]])}/>
   <div className={styles.band}><div className="container">
    <nav className={styles.crumbs} aria-label="Breadcrumb"><Link href="/learning">Learning library</Link> / {r.category}</nav>
    <div className={styles.intro}>
@@ -62,6 +66,7 @@ export default async function Page({params}:Props){
     <dl className={styles.facts}>{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <div>
      <div className={`rich-content ${styles.text}`} dangerouslySetInnerHTML={{__html:structuredContent(r.description||'')}}/>
+     <Share title={r.title} path={`/learning/${r.slug}`}/>
      {inside.length>1&&<section className={styles.block}><h2>Look inside</h2><ul className={styles.inside}>{inside.map(page=><li key={page}><Link href={read(first,page)}>
       {/* Small generated previews, already sized for this strip. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

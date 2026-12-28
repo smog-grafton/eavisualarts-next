@@ -3,7 +3,6 @@ import {notFound,redirect} from 'next/navigation';
 import {content} from '@/lib/content';
 import {Reader} from '@/components/reader/Reader';
 
-export const dynamic='force-dynamic';
 type Props={params:Promise<{slug:string}>;searchParams:Promise<{format?:string;page?:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const resource=await content.resource((await params).slug);

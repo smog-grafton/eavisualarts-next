@@ -1,14 +1,14 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {content} from '@/lib/content';
+import {pageMetadata} from '@/lib/metadata';
 import {Formats} from '@/components/learning/formats';
 import {ResourceCover} from '@/components/learning/resource-cover';
 import styles from '@/components/learning/learning.module.css';
 import {Quiz} from '@/components/learning-tools';
 import {notFound} from 'next/navigation';
 
-export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Learning library',description:'Explore comics, research and visual explainers from EAVA Artists.',alternates:{canonical:'/learning'}};
+export const metadata:Metadata=pageMetadata({title:'Learning library',description:'Explore comics, research and visual explainers from EAVA Artists.',path:'/learning'});
 export default async function Page({searchParams}:{searchParams:Promise<{q?:string;category?:string}>}){
  const {q='',category='All'}=await searchParams;
  const [page,resources]=await Promise.all([content.page('learning'),content.resources()]);

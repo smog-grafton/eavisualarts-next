@@ -3,27 +3,31 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {liveContent,type Program} from '@/lib/api';
 import {hasContent,structuredContent} from '@/lib/rich-content';
+import {breadcrumbs,pageMetadata} from '@/lib/metadata';
 import {programDate,programDates,programFee,programStatus} from '@/lib/programs';
 import {PageHero,SectionTitle} from '@/components/visual';
-import {Unavailable} from '@/components/live-content';
+import {JsonLd} from '@/components/json-ld';
+import {Share} from '@/components/share';
 import {ProgramCard,ProgramStatus} from '@/components/programs/program-card';
 import ProgramForm from '@/components/programs/program-form';
 import styles from '@/components/programs/programs.module.css';
 
-export const dynamic='force-dynamic';
+/** Pages are built on their first visit, then reused. */
+export const generateStaticParams=()=>[];
 type Props={params:Promise<{slug:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
- try{const program=await liveContent.program((await params).slug);return program?{title:program.title,description:program.excerpt,alternates:{canonical:`/programs/${program.slug}`},...(program.image?{openGraph:{images:[program.image]}}:{})}:{}}catch{return {title:'Program'}}
+ const program=await liveContent.program((await params).slug);return program?pageMetadata({title:program.title,description:program.excerpt,path:`/programs/${program.slug}`,image:program.image}):{};
 }
 async function others(current:Program){try{return (await liveContent.programs()).filter(program=>program.slug!==current.slug).sort((a,b)=>Number(b.state==='open')-Number(a.state==='open')).slice(0,2)}catch{return []}}
 
 export default async function Page({params}:Props){
- let program;try{program=await liveContent.program((await params).slug)}catch{return <div className="container listing"><Unavailable subject="This program"/></div>}
+ const program=await liveContent.program((await params).slug);
  if(!program)notFound();
  const more=await others(program);
  const open=program.state==='open';const deadline=programDate(program.application_deadline);
  const facts=[['Dates',programDates(program)],[open?'Apply by':'Applications closed',deadline],['Places',program.max_participants],['Application fee',open?programFee(program):null]].filter(([,value])=>value);
  return <>
+  <JsonLd data={breadcrumbs([['Home','/'],['Programs','/programs'],[program.title,`/programs/${program.slug}`]])}/>
   <PageHero eyebrow={programStatus(program)||'Program'} title={program.title} intro={program.excerpt} image={program.image} alt=""/>
   <div className="container">
    <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/programs">Programs</Link> / {program.title}</nav>
@@ -36,6 +40,7 @@ export default async function Page({params}:Props){
      <ProgramStatus program={program}/>
      {!!facts.length&&<dl>{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
      {open?<a className="button" href="#apply">Apply now</a>:<Link className="text-link" href="/contact">Ask about this program</Link>}
+     <Share title={program.title} path={`/programs/${program.slug}`}/>
     </aside>
    </div>
   </div>

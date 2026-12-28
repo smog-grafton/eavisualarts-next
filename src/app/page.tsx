@@ -1,11 +1,13 @@
+import type {Metadata} from 'next';
 import Link from 'next/link';
 import {content} from '@/lib/content';
+import {safeHref} from '@/lib/links';
 import {Button,Headline,headlineSize,Photo,SectionTitle,WorkTile} from '@/components/visual';
 import HeroVideo from '@/components/hero-video';
 import {HomeNews,HomeCampaigns} from '@/components/home-live';
 import {OurStory} from '@/components/our-story';
 
-export const dynamic='force-dynamic';
+export const metadata:Metadata={alternates:{canonical:'/'}};
 type Copy={eyebrow?:string;heading?:string;description?:string;cta_label?:string;cta_url?:string;image?:string;image_alt?:string;primary_label?:string;primary_url?:string;video?:string;poster?:string};
 
 export default async function Home(){
@@ -14,7 +16,7 @@ export default async function Home(){
  const home=page.content as {hero:Copy;about:Copy;news:Copy&{items?:number};work:Copy;forum:Copy;campaign?:Copy;learning?:Copy;festival?:Copy;quote?:Copy;explore?:Copy&{links:{label:string;description?:string;url:string}[]}};
  const hero=home.hero;
  return <>
-  <section className="home-hero"><HeroVideo source={hero.video} poster={hero.poster}/><div className="container home-hero-inner"><div className="hero-kicker"><span></span> {hero.eyebrow}</div><h1 data-size={headlineSize(hero.heading||'')}><Headline>{hero.heading||''}</Headline></h1><p>{hero.description}</p>{hero.primary_url&&<Button href={hero.primary_url}>{hero.primary_label||'Explore'}</Button>}</div><div className="hero-caption">ART HAS THE POWER TO OPEN A CONVERSATION</div></section>
+  <section className="home-hero"><HeroVideo source={hero.video} poster={hero.poster}/><div className="container home-hero-inner"><div className="hero-kicker"><span></span> {hero.eyebrow}</div><h1 data-size={headlineSize(hero.heading||'')}><Headline>{hero.heading||''}</Headline></h1><p>{hero.description}</p>{hero.primary_url&&<Button href={safeHref(hero.primary_url,'/contact')}>{hero.primary_label||'Explore'}</Button>}</div><div className="hero-caption">ART HAS THE POWER TO OPEN A CONVERSATION</div></section>
   <section className="intro-band" id="about"><div className="container intro-grid"><p className="eyebrow">{home.about.eyebrow}</p><h2>{home.about.heading}</h2><div><p>{home.about.description}</p>{home.about.cta_url&&<Link className="text-link" href={home.about.cta_url}>{home.about.cta_label||'Explore'} <span>↗</span></Link>}</div></div></section>
   <OurStory/>
   <HomeNews settings={home.news}/>

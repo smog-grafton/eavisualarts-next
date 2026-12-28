@@ -1,3 +1,4 @@
+import {segment} from '@/lib/links';
 import {NextRequest,NextResponse} from 'next/server';
 
 const unavailable=()=>NextResponse.json({message:'Applications are temporarily unavailable. Please try again.'},{status:503});
@@ -9,7 +10,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{slug:st
  if(Number(request.headers.get('content-length')||0)>limit)return tooLarge();
  try{
   const body=await request.text();if(new TextEncoder().encode(body).byteLength>limit)return tooLarge();
-  const response=await fetch(`${base.replace(/\/$/,'')}/programs/${encodeURIComponent((await params).slug)}/applications`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body,cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const response=await fetch(`${base.replace(/\/$/,'')}/programs/${segment((await params).slug)}/applications`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body,cache:'no-store',signal:AbortSignal.timeout(15000)});
   return NextResponse.json(await response.json(),{status:response.status,headers:{'Cache-Control':'no-store'}});
  }catch{return unavailable()}
 }
